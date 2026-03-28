@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sean Blackwell - Interactive Resume Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f8fafc;
+            color: #334155;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+<!-- Chosen Palette: Warm Neutrals & Hive Amber -->
+<!-- Application Structure Plan: The application uses a dashboard layout to transform a traditional linear resume into an interactive exploration of Sean Blackwell's professional identity. It is structured into four main thematic sections: 'Executive Profile', 'Technical Skill Matrix', 'Project Spotlight', and 'Experience & Education Timeline'. This structure was chosen because it allows recruiters and hiring managers to quickly identify technical competencies via visual data (Chart.js), explore deep-dives into specific projects (like Hive Social) through interactive tabs, and seamlessly navigate chronological experience. It prioritizes user agency, allowing them to focus on the data most relevant to their hiring needs. -->
+<!-- Visualization & Content Choices: 1. Skills -> Goal: Compare/Inform -> Viz: Radar Chart (Chart.js) -> Interaction: Hover tooltips -> Justification: Shows a holistic view of the developer's multifaceted skill set (front-end, backend, mentorship) better than a bulleted list. 2. Hive Project -> Goal: Organize -> Viz: Interactive Tabbed Interface -> Interaction: Click tabs to reveal architecture vs CI/CD -> Justification: Breaks down complex SDLC information into digestible chunks. 3. Experience -> Goal: Organize/Change -> Viz: Accordion Timeline -> Interaction: Click to expand role details -> Justification: Keeps the UI clean while providing deep context on demand. NO SVG or Mermaid used; relying entirely on HTML/CSS, Unicode icons, and Canvas. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<nav class="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+            <div class="flex items-center">
+                <span class="text-xl font-bold text-slate-800">SB.</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="#profile" class="text-sm font-medium text-slate-600 hover:text-amber-600">Profile</a>
+                <a href="#skills" class="text-sm font-medium text-slate-600 hover:text-amber-600">Skills</a>
+                <a href="#projects" class="text-sm font-medium text-slate-600 hover:text-amber-600">Projects</a>
+                <a href="#experience" class="text-sm font-medium text-slate-600 hover:text-amber-600">Experience</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-24">
+
+    <section id="profile" class="scroll-mt-20">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 md:p-12">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">Sean Blackwell</h1>
+            <h2 class="text-2xl font-medium text-amber-600 mb-6">Front-End Software Engineer</h2>
+            
+            <p class="text-lg text-slate-600 leading-relaxed mb-8 max-w-3xl">
+                This section serves as an executive summary of my professional background. It highlights my transition and unique combination of skills, moving from technical education and account management into dedicated software engineering. The goal is to provide immediate context regarding my expertise in modern web architectures and agile environments.
+            </p>
+            
+            <p class="text-slate-700 text-base leading-relaxed mb-8 border-l-4 border-amber-400 pl-4 bg-amber-50 p-4 rounded-r-lg max-w-3xl">
+                I am a Front-End Software Engineer with expertise in JavaScript, React.js, and modern web development architectures. I have a proven ability to independently architect, deploy, and manage full-stack web applications. I leverage a unique background in technical education and account management to excel in agile environments, mentor junior developers, and translate complex technical requirements into user-centric solutions.
+            </p>
+
+            <div class="flex flex-wrap gap-4 text-sm font-medium text-slate-600">
+                <div class="flex items-center bg-slate-100 px-4 py-2 rounded-full">
+                    <span class="mr-2">📞</span> (816) 808-1513
+                </div>
+                <div class="flex items-center bg-slate-100 px-4 py-2 rounded-full">
+                    <span class="mr-2">✉️</span> bwellsean@gmail.com
+                </div>
+                <div class="flex items-center bg-slate-100 px-4 py-2 rounded-full">
+                    <span class="mr-2">🔗</span> linkedin.com/in/sean-blackwell
+                </div>
+                <div class="flex items-center bg-amber-100 text-amber-800 px-4 py-2 rounded-full">
+                    <span class="mr-2">🌐</span> hive-social.app
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills" class="scroll-mt-20">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4">Technical Skill Matrix</h2>
+            <p class="text-lg text-slate-600 max-w-3xl">
+                This section visualizes my core competencies and technical stack. The radar chart below provides a holistic view of my proficiency across different engineering domains, demonstrating a balanced skill set that spans front-end development, system architecture, and team mentorship. Interact with the chart to see specific proficiency levels.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+            <div class="chart-container">
+                <canvas id="skillsChart"></canvas>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-800 border-b pb-2 mb-3">Languages & Frameworks</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-md text-sm font-medium">JavaScript (ES6+)</span>
+                        <span class="px-3 py-1 bg-cyan-100 text-cyan-800 rounded-md text-sm font-medium">React.js</span>
+                        <span class="px-3 py-1 bg-orange-100 text-orange-800 rounded-md text-sm font-medium">HTML5</span>
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-md text-sm font-medium">CSS3</span>
+                        <span class="px-3 py-1 bg-red-100 text-red-800 rounded-md text-sm font-medium">Java</span>
+                        <span class="px-3 py-1 bg-green-100 text-green-800 rounded-md text-sm font-medium">Node.js</span>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-800 border-b pb-2 mb-3">Tools & Platforms</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 bg-slate-100 text-slate-800 rounded-md text-sm font-medium">Git</span>
+                        <span class="px-3 py-1 bg-slate-100 text-slate-800 rounded-md text-sm font-medium">Vercel (CI/CD)</span>
+                        <span class="px-3 py-1 bg-slate-100 text-slate-800 rounded-md text-sm font-medium">Jira</span>
+                        <span class="px-3 py-1 bg-slate-100 text-slate-800 rounded-md text-sm font-medium">WebStorm</span>
+                        <span class="px-3 py-1 bg-slate-100 text-slate-800 rounded-md text-sm font-medium">VS Code</span>
+                        <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-md text-sm font-medium">AI Integration APIs</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-800 border-b pb-2 mb-3">Core Competencies</h3>
+                    <ul class="list-disc list-inside text-slate-600 space-y-1 text-sm">
+                        <li>Front-End Development & Responsive UI/UX Design</li>
+                        <li>RESTful APIs & System Architecture</li>
+                        <li>Agile Methodologies & Sprint Planning</li>
+                        <li>Technical Documentation & Software Testing (QA)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="scroll-mt-20">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4">Project Spotlight</h2>
+            <p class="text-lg text-slate-600 max-w-3xl">
+                This section details my flagship application, Hive Social. It is designed to showcase my ability to manage the entire Software Development Life Cycle (SDLC) independently. Click through the interactive tabs below to explore the architecture, the integration of AI moderation, and the deployment pipelines I established for this platform.
+            </p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-amber-50 p-6 border-b border-amber-100 flex flex-col md:flex-row justify-between items-start md:items-center">
+                <div>
+                    <h3 class="text-2xl font-bold text-amber-900 flex items-center">
+                        <span class="mr-2 text-3xl">🐝</span> Hive Social
+                    </h3>
+                    <p class="text-amber-700 font-medium mt-1">Founder & Lead Developer | hive-social.app</p>
+                </div>
+                <div class="mt-4 md:mt-0 bg-white px-4 py-2 rounded-full border border-amber-200 text-sm font-bold text-amber-600 shadow-sm">
+                    K-12 Digital Citizenship Platform
+                </div>
+            </div>
+
+            <div class="flex flex-wrap border-b border-slate-200 bg-slate-50 p-2 gap-2">
+                <button onclick="switchTab('tab-overview', this)" class="tab-btn active-tab px-4 py-2 rounded-md text-sm font-semibold transition-colors bg-white shadow-sm border border-slate-200 text-slate-800">Platform Overview</button>
+                <button onclick="switchTab('tab-ai', this)" class="tab-btn px-4 py-2 rounded-md text-sm font-semibold transition-colors text-slate-600 hover:bg-slate-200">AI Integration</button>
+                <button onclick="switchTab('tab-sdlc', this)" class="tab-btn px-4 py-2 rounded-md text-sm font-semibold transition-colors text-slate-600 hover:bg-slate-200">SDLC & DevOps</button>
+            </div>
+
+            <div class="p-8">
+                <div id="tab-overview" class="tab-content block animate-fade-in">
+                    <h4 class="text-xl font-bold text-slate-800 mb-3">Architecting a Safe Environment</h4>
+                    <p class="text-slate-600 mb-4 leading-relaxed">
+                        I architected and developed a comprehensive social media web application specifically designed for K-12 students. The primary objective is to facilitate the learning of digital citizenship in a highly controlled, educational environment.
+                    </p>
+                    <ul class="space-y-3 mt-6">
+                        <li class="flex items-start">
+                            <span class="mr-3 text-amber-500">▶</span>
+                            <span class="text-slate-700">Developed comprehensive technical and user documentation, including onboarding flows, user guidelines, and response kits.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-3 text-amber-500">▶</span>
+                            <span class="text-slate-700">Focused on responsive UI/UX design to ensure accessibility across various school-issued devices.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div id="tab-ai" class="tab-content hidden animate-fade-in">
+                    <h4 class="text-xl font-bold text-slate-800 mb-3">Automated Content Moderation</h4>
+                    <p class="text-slate-600 mb-4 leading-relaxed">
+                        To maintain a safe platform experience, I successfully integrated third-party artificial intelligence moderation APIs directly into the application's backend flow.
+                    </p>
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 mt-4">
+                        <p class="text-sm font-mono text-slate-800 flex items-center">
+                            <span class="text-xl mr-3">🤖</span> The system automatically parses and filters all user-generated content for toxicity in real-time before it hits the main feed.
+                        </p>
+                    </div>
+                </div>
+
+                <div id="tab-sdlc" class="tab-content hidden animate-fade-in">
+                    <h4 class="text-xl font-bold text-slate-800 mb-3">Engineering Operations</h4>
+                    <p class="text-slate-600 mb-4 leading-relaxed">
+                        Beyond writing code, I managed the entire operational lifecycle of the application, utilizing industry-standard tools for project tracking and deployment.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div class="border border-slate-200 rounded-lg p-4">
+                            <h5 class="font-bold text-slate-800 mb-2">Project Management</h5>
+                            <p class="text-sm text-slate-600">Managed the end-to-end software development life cycle utilizing Jira for agile sprint planning, issue tracking, and feature roadmapping.</p>
+                        </div>
+                        <div class="border border-slate-200 rounded-lg p-4">
+                            <h5 class="font-bold text-slate-800 mb-2">CI/CD Pipeline</h5>
+                            <p class="text-sm text-slate-600">Configured and maintained continuous integration and continuous deployment pipelines through Vercel for automated testing and rapid production deployments.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="experience" class="scroll-mt-20">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4">Professional Experience</h2>
+            <p class="text-lg text-slate-600 max-w-3xl">
+                This timeline provides context on my work history. It highlights how my roles in education and account management involved heavy technical leadership, data analysis, and software quality assurance. Click on any role to expand and read the specific achievements and responsibilities associated with that position.
+            </p>
+        </div>
+
+        <div class="space-y-4">
+            
+            <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <button onclick="toggleAccordion('exp-1', this)" class="w-full text-left px-6 py-5 focus:outline-none hover:bg-slate-50 flex justify-between items-center transition-colors">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">Computer Science Educator & Technical Lead</h3>
+                        <p class="text-amber-600 font-medium">Fort Osage R-1 | Independence, MO</p>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="text-sm font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full mb-2">08/2023 - Present</span>
+                        <span class="text-2xl text-slate-400 accordion-icon transition-transform duration-200">＋</span>
+                    </div>
+                </button>
+                <div id="exp-1" class="px-6 pb-6 pt-2 border-t border-slate-100 block">
+                    <ul class="space-y-3 mt-2">
+                        <li class="flex items-start">
+                            <span class="mr-3 mt-1 text-slate-400">▪</span>
+                            <span class="text-slate-700">Develop and deliver a rigorous web development curriculum, mentoring over 100+ students (acting as junior developers) through project-based learning in HTML, CSS, and JavaScript.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-3 mt-1 text-slate-400">▪</span>
+                            <span class="text-slate-700">Design and implement custom data visualizations and reporting dashboards using Excel to track performance metrics and inform data-driven instructional decisions.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-3 mt-1 text-slate-400">▪</span>
+                            <span class="text-slate-700">Manage, troubleshoot, and optimize diverse digital learning platforms and reporting systems, ensuring 99% uptime and efficient classroom operations.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-3 mt-1 text-slate-400">▪</span>
+                            <span class="text-slate-700">Collaborate with administration to implement continuous improvement methodologies across departmental workflows.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <button onclick="toggleAccordion('exp-2', this)" class="w-full text-left px-6 py-5 focus:outline-none hover:bg-slate-50 flex justify-between items-center transition-colors">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">Technical Account Manager</h3>
+                        <p class="text-amber-600 font-medium">Gameplan | Uppsala, Sweden (Remote)</p>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="text-sm font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full mb-2">01/2023 - 05/2023</span>
+                        <span class="text-2xl text-slate-400 accordion-icon transition-transform duration-200">＋</span>
+                    </div>
+                </button>
+                <div id="exp-2" class="px-6 pb-6 pt-2 border-t border-slate-100 hidden">
+                    <ul class="space-y-3 mt-2">
+                        <li class="flex items-start">
+                            <span class="mr-3 mt-1 text-slate-400">▪</span>
+                            <span class="text-slate-700">Assisted in the testing, QA, and optimization of educational software applications, ensuring configurations met strict user and business requirements prior to release.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-3 mt-1 text-slate-400">▪</span>
+                            <span class="text-slate-700">Authored and maintained comprehensive technical documentation for system requirements, feature updates, and workflow improvements.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-3 mt-1 text-slate-400">▪</span>
+                            <span class="text-slate-700">Provided Tier-1 technical training and software support, troubleshooting application issues and refining processes to improve overall UI/UX.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-3 mt-1 text-slate-400">▪</span>
+                            <span class="text-slate-700">Acted as a liaison between the development team and clients, effectively communicating complex technical information to non-technical stakeholders.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="education" class="scroll-mt-20 pb-20">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4">Education & Certifications</h2>
+            <p class="text-lg text-slate-600 max-w-3xl">
+                This final section outlines my formal education and continuous learning efforts. It highlights my recent certification from Meta, which validates my modern front-end engineering capabilities, complementing my foundational degree.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-gradient-to-br from-slate-800 to-slate-900 p-8 rounded-2xl shadow-md text-white border border-slate-700 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-white opacity-5 rounded-full blur-2xl group-hover:opacity-10 transition-opacity"></div>
+                <div class="flex items-center mb-4">
+                    <span class="text-4xl mr-4">🎓</span>
+                    <div>
+                        <h3 class="text-xl font-bold">Meta Front-End Developer Certification</h3>
+                        <p class="text-blue-300 text-sm font-medium">Meta</p>
+                    </div>
+                </div>
+                <div class="bg-slate-800/50 p-4 rounded-lg mt-4 border border-slate-700">
+                    <p class="text-sm text-slate-300 font-semibold mb-2">Coursework Focus:</p>
+                    <p class="text-sm text-slate-400 leading-relaxed">Advanced React, JavaScript, HTML/CSS, UI/UX Design, Version Control (Git)</p>
+                </div>
+                <div class="mt-4 text-right">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 bg-slate-950 px-3 py-1 rounded-full">Completed 12/2024</span>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <span class="text-4xl mr-4 text-slate-300">🏛️</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800">B.S. in Elementary Education</h3>
+                            <p class="text-amber-600 text-sm font-medium">Missouri Western State University</p>
+                        </div>
+                    </div>
+                    <p class="text-slate-600 text-sm mt-4 leading-relaxed">
+                        Provided a strong foundation in instructional design, data-driven decision making, and effectively communicating complex concepts—skills directly transferable to technical documentation, mentoring junior developers, and UI/UX design.
+                    </p>
+                </div>
+                <div class="mt-6 text-right">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-3 py-1 rounded-full">Graduated 05/2022</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('skillsChart').getContext('2d');
+        
+        const chartData = {
+            labels: [
+                'Front-End (React/JS)', 
+                'UI/UX Design', 
+                'API Integration', 
+                'CI/CD (Vercel)', 
+                'Mentorship & Leadership', 
+                'QA & Documentation'
+            ],
+            datasets: [{
+                label: 'Skill Emphasis',
+                data: [95, 85, 80, 85, 95, 90],
+                backgroundColor: 'rgba(245, 158, 11, 0.2)',
+                borderColor: 'rgba(245, 158, 11, 1)',
+                pointBackgroundColor: 'rgba(245, 158, 11, 1)',
+                pointBorderColor: '#fff',
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: 'rgba(245, 158, 11, 1)',
+                borderWidth: 2,
+            }]
+        };
+
+        new Chart(ctx, {
+            type: 'radar',
+            data: chartData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        },
+                        pointLabels: {
+                            font: {
+                                size: 12,
+                                family: 'system-ui'
+                            },
+                            color: '#475569'
+                        },
+                        ticks: {
+                            display: false,
+                            min: 40,
+                            max: 100
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        padding: 12,
+                        titleFont: { size: 14, family: 'system-ui' },
+                        bodyFont: { size: 13, family: 'system-ui' },
+                        callbacks: {
+                            label: function(context) {
+                                return ' Proficiency Score: ' + context.parsed.r + '/100';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+
+    function switchTab(tabId, buttonElement) {
+        const contents = document.querySelectorAll('.tab-content');
+        for (let i = 0; i < contents.length; i++) {
+            contents[i].classList.add('hidden');
+            contents[i].classList.remove('block');
+        }
+
+        const buttons = document.querySelectorAll('.tab-btn');
+        for (let i = 0; i < buttons.length; i++) {
+            buttons[i].classList.remove('active-tab', 'bg-white', 'shadow-sm', 'border', 'border-slate-200', 'text-slate-800');
+            buttons[i].classList.add('text-slate-600', 'hover:bg-slate-200');
+        }
+
+        document.getElementById(tabId).classList.remove('hidden');
+        document.getElementById(tabId).classList.add('block');
+        
+        buttonElement.classList.remove('text-slate-600', 'hover:bg-slate-200');
+        buttonElement.classList.add('active-tab', 'bg-white', 'shadow-sm', 'border', 'border-slate-200', 'text-slate-800');
+    }
+
+    function toggleAccordion(id, btnElement) {
+        const content = document.getElementById(id);
+        const icon = btnElement.querySelector('.accordion-icon');
+        
+        if (content.classList.contains('hidden')) {
+            content.classList.remove('hidden');
+            content.classList.add('block');
+            icon.style.transform = 'rotate(45deg)';
+            btnElement.classList.add('bg-slate-50');
+        } else {
+            content.classList.add('hidden');
+            content.classList.remove('block');
+            icon.style.transform = 'rotate(0deg)';
+            btnElement.classList.remove('bg-slate-50');
+        }
+    }
+</script>
+
+</body>
+</html>
